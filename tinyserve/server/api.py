@@ -223,13 +223,22 @@ def main() -> None:
     ap.add_argument("--num-cpu-blocks", type=int, default=0)
     ap.add_argument("--preemption-mode", default="recompute", choices=["recompute", "swap"])
     ap.add_argument("--triton", action="store_true", help="use the Triton kernels")
+    ap.add_argument("--byte-tokenizer", action="store_true", help="testing: UTF-8 byte tokenizer")
     args = ap.parse_args()
 
     ecfg = EngineConfig(block_size=args.block_size, max_num_seqs=args.max_num_seqs,
                         max_num_batched_tokens=args.max_num_batched_tokens, max_model_len=args.max_model_len,
                         gpu_memory_utilization=args.gpu_memory_utilization, num_cpu_blocks=args.num_cpu_blocks,
                         preemption_mode=args.preemption_mode, use_triton=args.triton)
-    engine = LLMEngine.from_pretrained(args.model, ecfg, device=args.device, dtype=getattr(torch, args.dtype))
+    dtype = getattr(torch, args.dtype)
+    if args.byte_tokenizer:
+        from tinyserve.model.loader import load_model
+        from tinyserve.tokenizer import ByteTokenizer
+
+        model, cfg = load_model(args.model, args.device, dtype)
+        engine = LLMEngine(model, cfg, ecfg, ByteTokenizer(), args.device, dtype)
+    else:
+        engine = LLMEngine.from_pretrained(args.model, ecfg, device=args.device, dtype=dtype)
     uvicorn.run(create_app(engine, args.model), host=args.host, port=args.port, log_level="info")
 
 
