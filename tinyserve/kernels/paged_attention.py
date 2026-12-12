@@ -82,6 +82,6 @@ def paged_attention_decode(q: torch.Tensor, k_cache: torch.Tensor, v_cache: torc
         q.stride(0), q.stride(1), out.stride(0), out.stride(1),
         k_cache.stride(0), k_cache.stride(1), k_cache.stride(2), block_tables.stride(0),
         GROUP=group, GROUP_P=max(triton.next_power_of_2(group), 1), BLOCK_SIZE=bs, HEAD_DIM=D,
-        num_warps=4,
+        num_warps=8 if D >= 128 else 4,
     )
     return out
