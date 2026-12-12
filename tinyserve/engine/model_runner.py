@@ -116,6 +116,11 @@ class ModelRunner:
             pin = device.type == "cuda"
             self.cpu_caches = [(torch.zeros(cshape, dtype=dtype, pin_memory=pin),
                                 torch.zeros(cshape, dtype=dtype, pin_memory=pin)) for _ in range(cfg.num_layers)]
+        if ecfg.use_triton:
+            from tinyserve.kernels import triton_usable
+
+            if not triton_usable(device):
+                raise ValueError("use_triton needs a CUDA device (or TRITON_INTERPRET=1 for CPU testing)")
         model.set_use_triton(ecfg.use_triton)
 
     def kv_cache_bytes(self) -> int:
