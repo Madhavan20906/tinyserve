@@ -1,0 +1,53 @@
+{
+  "env": {
+    "torch": "2.15.0+cu132",
+    "python": "3.13.18",
+    "time": "2026-12-12 22:08:54",
+    "gpu": null,
+    "triton": "3.9.0"
+  },
+  "args": {
+    "num_requests": 1000,
+    "max_model_len": 2048,
+    "block_size": [
+      8,
+      16,
+      32
+    ],
+    "prompt_len": [
+      32,
+      1024
+    ],
+    "output_len": [
+      16,
+      512
+    ],
+    "n": 1,
+    "seed": 0
+  },
+  "results": {
+    "naive": {
+      "reserved_slots": 2048000,
+      "used_slots": 785390,
+      "waste_pct": 61.65087890625
+    },
+    "paged_bs8": {
+      "reserved_slots": 788856,
+      "used_slots": 785390,
+      "waste_pct": 0.43937043009117,
+      "memory_vs_naive_pct": 38.518359375
+    },
+    "paged_bs16": {
+      "reserved_slots": 792848,
+      "used_slots": 785390,
+      "waste_pct": 0.940659495893286,
+      "memory_vs_naive_pct": 38.71328125
+    },
+    "paged_bs32": {
+      "reserved_slots": 800000,
+      "used_slots": 785390,
+      "waste_pct": 1.82625,
+      "memory_vs_naive_pct": 39.0625
+    }
+  }
+}

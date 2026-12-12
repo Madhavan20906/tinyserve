@@ -67,6 +67,10 @@ Real-weight parity on 120 prompts (`scripts/parity_hf.py`) and all GPU benchmark
 
 ### What has been verified so far, and where
 
+Latest full run (2026-12-12, CPU, PyTorch 2.15, Triton 3.9): **83 / 83 tests pass**
+(48 engine, scheduler, parity, speculative and API tests, plus 35 Triton kernel tests under
+`TRITON_INTERPRET=1`).
+
 * **On CPU (development machine, no GPU):** every test above, including the Triton kernels through
   `TRITON_INTERPRET=1` and the end-to-end server + load generator with a small random model.
   Parity was checked against `transformers` on small random checkpoints, because the
@@ -110,8 +114,18 @@ python -m bench.loadgen --url http://localhost:8000 --rate 4 --num-requests 200
 
 **Latency under load (server, Poisson arrivals):** TTFT p50/p99 _TBD_, TPOT p50/p99 _TBD_.
 
-**KV memory waste** (1000-request trace, prompts 32–1024, outputs 16–512, `max_model_len` 2048):
-naive _TBD_ %, paged (block 16) _TBD_ %.
+**KV memory waste** (1000-request trace, prompts 32–1024, outputs 16–512, `max_model_len` 2048;
+hardware-independent, measured: `python -m bench.kv_waste`, raw output in `results/kv_waste-n1.json`
+and `results/kv_waste-n4.json`):
+
+| Cache | Wasted slots | Slots reserved | vs naive |
+|---|---:|---:|---:|
+| naive (contiguous `max_model_len` slab per sequence) | 61.65% | 2,048,000 | 1.0× |
+| paged, block 8 | 0.44% | 788,856 | 2.60× less memory |
+| **paged, block 16** | **0.94%** | **792,848** | **2.58× less memory** |
+| paged, block 32 | 1.83% | 800,000 | 2.56× less memory |
+| naive, 4 parallel samples per request | 61.65% | 8,192,000 | 1.0× |
+| paged block 16, 4 samples sharing prompt blocks (copy-on-write) | 3.24% | 1,624,688 | **5.04× less memory** |
 
 **Speculative decoding** (0.5B draft, 1.5B target, greedy): acceptance _TBD_, speedup _TBD_ at k = _TBD_.
 
