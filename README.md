@@ -63,7 +63,8 @@ TRITON_INTERPRET=1 pytest -q tests/test_kernels.py   # 35 kernel tests on CPU vi
 | `test_api.py` | Completions, chat, streaming equals non-streaming, concurrent requests, bad requests, metrics. |
 
 Real-weight parity on 120 prompts (`scripts/parity_hf.py`) and all GPU benchmarks run from
-[`notebooks/kaggle_t4.ipynb`](notebooks/kaggle_t4.ipynb).
+[`notebooks/colab_t4.ipynb`](notebooks/colab_t4.ipynb) (Google Colab, free T4) or
+[`notebooks/kaggle_t4.ipynb`](notebooks/kaggle_t4.ipynb) (Kaggle, free T4).
 
 ### What has been verified so far, and where
 
@@ -76,7 +77,7 @@ Latest full run (2026-12-12, CPU, PyTorch 2.15, Triton 3.9): **83 / 83 tests pas
   Parity was checked against `transformers` on small random checkpoints, because the
   development machine could not download real weights.
 * **Not yet run:** real Qwen2.5 weights, the kernels compiled for a real GPU, and every
-  performance number. These run in the Kaggle notebook; the results below stay empty until then.
+  performance number. These run in the T4 notebook; the results below stay empty until then.
 
 ## Quick start
 
@@ -99,7 +100,7 @@ python -m bench.loadgen --url http://localhost:8000 --rate 4 --num-requests 200
 
 ## Results (T4, fp16)
 
-> To be filled from `notebooks/kaggle_t4.ipynb` (`python scripts/summarize.py` prints these tables).
+> To be filled from `notebooks/colab_t4.ipynb` (`python scripts/summarize.py` prints these tables).
 > Nothing here is estimated.
 
 **Throughput, Qwen2.5-1.5B, 256 prompt / 128 output tokens (output tokens/s)**
